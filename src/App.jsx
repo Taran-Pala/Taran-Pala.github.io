@@ -1,5 +1,5 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useGLTF, OrthographicCamera, useTexture, Float, Loader, Html } from "@react-three/drei";
+import { useGLTF, OrthographicCamera, useTexture, Float, Loader, Html, Text3D, Center } from "@react-three/drei";
 import{useEffect, useRef, useMemo, useState} from "react";
 import {useControls, folder, Leva, monitor} from "leva";
 import * as THREE from "three";
@@ -7,7 +7,161 @@ import { Perf } from 'r3f-perf'
 import { lazy, Suspense } from "react";
 import "./App.css";
 
+const FONT = "assets/fonts/helvetiker_bold.typeface.json";
 
+const GLASS = { color: "#d6fbff", transmission: 5, thickness: 0.5, roughness: 0, ior: 1.3 };
+
+const HINT_TEXT = "Pop me!";
+const HINT_MS = 3000;            // how long the bubble stays up
+const HINT_GAP = [8000, 20000];  // random wait before each hint, in ms
+
+const WORDS = [
+  { text: "HAND",  anchor: [-0.75, 0.6],  size: 0.5 },
+  { text: "CODED", anchor: [0.7, 0.6],    size: 0.5 },
+];
+
+function PopOrb({ from, to, z, r, sp, fi }) {
+  const g = useRef();
+  useFrame((_, dt) => {
+    const o = g.current;
+    if (!o) return;
+    o.position.x = THREE.MathUtils.damp(o.position.x, to[0], 5, dt);
+    o.position.y = THREE.MathUtils.damp(o.position.y, to[1], 5, dt);
+    o.scale.setScalar(THREE.MathUtils.damp(o.scale.x, 1, 7, dt));
+  });
+  return (
+    <Float speed={sp} floatIntensity={fi} rotationIntensity={0.4}>
+      <group ref={g} position={[from[0], from[1], z]} scale={0.01}>
+        <mesh>
+          <sphereGeometry args={[r, 40, 40]} />
+          <meshPhysicalMaterial {...GLASS} />
+        </mesh>
+      </group>
+    </Float>
+  );
+}
+
+function FloatWord({ text, position, s, k, speed }) {
+  const { width, height } = useThree((st) => st.viewport);
+  const spin = useRef();
+  const textW = useRef(s * text.length * 0.8);
+  const [hover, setHover] = useState(false);
+  const [popped, setPopped] = useState(false);
+  const [orbs, setOrbs] = useState([]);
+  const [hint, setHint] = useState(false);
+
+  // every so often: show the bubble, hide it after HINT_MS, wait a random gap, repeat
+  useEffect(() => {
+    if (popped) { setHint(false); return; }
+    let showT, hideT;
+    const wait = () => HINT_GAP[0] + Math.random() * (HINT_GAP[1] - HINT_GAP[0]);
+    const schedule = () => {
+      showT = setTimeout(() => {
+        setHint(true);
+        hideT = setTimeout(() => { setHint(false); schedule(); }, HINT_MS);
+      }, wait());
+    };
+    schedule();
+    return () => { clearTimeout(showT); clearTimeout(hideT); };
+  }, [popped]);
+
+  useFrame((_, dt) => {
+    const g = spin.current;
+    if (!g || !g.visible) return;
+    const target = popped ? 0 : hover ? 1.08 : 1;
+    const v = THREE.MathUtils.damp(g.scale.x, target, popped ? 16 : 8, dt);
+    g.scale.setScalar(v);
+    if (popped && v < 0.02) g.visible = false;
+  });
+
+  const pop = (e) => {
+    e.stopPropagation();
+    if (popped) return;
+    setPopped(true);
+    document.body.style.cursor = "auto";
+
+    const c = new THREE.Vector3();
+    spin.current.getWorldPosition(c);
+    const n = Math.max(3, text.replace(/\s/g, "").length);
+    const w = textW.current;
+    const clampX = (x) => Math.min(Math.max(x, -width * 0.48), width * 0.48);
+    const clampY = (y) => Math.min(Math.max(y, -height * 0.46), height * 0.46);
+
+    setOrbs(
+      Array.from({ length: n }, () => ({
+        from: [c.x, c.y],
+        to: [
+          clampX(c.x + (Math.random() - 0.5) * w * 1.6),
+          clampY(c.y + (Math.random() - 0.5) * s * 3),
+        ],
+        z: -0.5 + Math.random(),
+        r: s * (0.18 + Math.random() * 0.22),
+        sp: 0.6 + Math.random() * 1.4,
+        fi: (3 + Math.random() * 6) * k,
+      }))
+    );
+  };
+
+  return (
+    <>
+      <Float speed={speed} floatIntensity={2 * k} rotationIntensity={1.5}>
+        <group position={position}>
+          <group
+            ref={spin}
+            onClick={pop}
+            onPointerOver={(e) => { e.stopPropagation(); setHover(true); document.body.style.cursor = "pointer"; }}
+            onPointerOut={() => { setHover(false); document.body.style.cursor = "auto"; }}
+          >
+            <Center onCentered={({ width: w }) => { textW.current = w; }}>
+              <Text3D
+                font={FONT}
+                size={s}
+                height={s * 0.35}
+                curveSegments={12}
+                bevelEnabled
+                bevelSize={s * 0.02}
+                bevelThickness={s * 0.04}
+                bevelSegments={4}
+              >
+                {text}
+                <meshPhysicalMaterial {...GLASS} />
+              </Text3D>
+            </Center>
+          </group>
+
+          {/* the hint bubble rides along with the floating word */}
+          {!popped && (
+            <Html position={[0, s * 0.75, 0]} zIndexRange={[3, 0]} style={{ pointerEvents: "none" }}>
+              <div className={"tip" + (hint ? " show" : "")}>{HINT_TEXT}</div>
+            </Html>
+          )}
+        </group>
+      </Float>
+      {orbs.map((o, i) => <PopOrb key={i} {...o} />)}
+    </>
+  );
+}
+
+function FloaterText({ words = WORDS }) {
+  const { width, height } = useThree((s) => s.viewport);
+  const raw = Math.hypot(width, height) / Math.hypot(19.2, 10.8);
+  const k = Math.min(FLOATER_MAX, Math.max(FLOATER_MIN, raw)) * FLOATER_MULT;
+
+  return (
+    <group>
+      {words.map((w, i) => (
+        <FloatWord
+          key={i}
+          text={w.text}
+          k={k}
+          speed={1 + i * 0.3}
+          s={Math.min(w.size * k, (width * 0.9) / (w.text.length * 0.8))}
+          position={[(w.anchor[0] * width) / 2, (w.anchor[1] * height) / 2, 0]}
+        />
+      ))}
+    </group>
+  );
+}
 
 const Chat = import.meta.env.DEV
   ? lazy(() => import("./Chat.jsx"))
@@ -954,7 +1108,7 @@ useEffect(() => {
         <World page={shown} />
         <Shaders />
         <Floaters seed={VISITOR_SEED} />
-          
+        <FloaterText />
       <ambientLight intensity={0.5}/>
       <directionalLight intensity={1} position={[2,5,1]}></directionalLight>
       {import.meta.env.DEV && <Perf position="top-left" />}
