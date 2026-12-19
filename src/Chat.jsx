@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { GoogleGenAI } from "@google/genai";
 import { callGemini } from "./Queue"
+import "./Chat.css";
 
 const ai = new GoogleGenAI({ apiKey: import.meta.env.VITE_GEMINI_API_KEY });
 
@@ -22,7 +23,7 @@ export default function Chat() {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [minimized, setMinimized] = useState(false);
-  const [closed, setClosed] = useState(false);  
+  const [closed, setClosed] = useState(true);  
   const scrollRef = useRef(null);
   const [lastInteractionId, setLastInteractionId]= useState(null);
 
@@ -58,16 +59,19 @@ export default function Chat() {
     }
   }
 
-  if (closed) {
-    return (
-      <button className="vista-restore-tab" onClick={() => setClosed(false)}>
-         Chat
-      </button>
-    );
-  }
+
 
   return (
-    <div className="vista-frame">
+      <>
+    <button
+      className={"vista-restore-tab" + (closed ? " show" : "")}
+      onClick={() => { setClosed(false); setMinimized(false); }}
+      tabIndex={closed ? 0 : -1}
+    >
+      Chat
+    </button>
+
+    <div className={"vista-frame" + (closed ? " closed" : "") + (minimized ? " min" : "")}>
       <div className="vista-titlebar">
         <div className="vista-titlebar-sheen" />
         <div className="vista-title">
@@ -95,7 +99,8 @@ export default function Chat() {
         </div>
       </div>
 
-      {!minimized && (
+      
+            <div className="vista-collapse">
         <div className="vista-body">
           <div className="chat-messages" ref={scrollRef}>
             {messages.length === 0 && (
@@ -119,7 +124,8 @@ export default function Chat() {
             </button>
           </form>
         </div>
-      )}
+      </div>
     </div>
+    </>
   );
 }

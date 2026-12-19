@@ -2,7 +2,7 @@
 html, body, #root {
   margin: 0;
   height: 100%;
-  overflow: hidden; /* no scrollbar can ever appear, so nothing can flicker */
+  overflow: hidden; 
 }
 
 #canvas-container {
@@ -12,8 +12,8 @@ html, body, #root {
   width: 100%;
   height: 100%;
 }
-/* ===== Windows Vista Aero glass frame ===== */
 
+/* 
 .vista-frame {
   position: fixed;
   bottom: 20px;
@@ -29,7 +29,7 @@ html, body, #root {
   z-index: 10;
 }
 
-/* ---- Title bar ---- */
+
 .vista-titlebar {
   position: relative;
   display: flex;
@@ -48,7 +48,7 @@ html, body, #root {
   overflow: hidden;
 }
 
-/* the glossy "glass cap" reflection across the top of the bar */
+
 .vista-titlebar-sheen {
   position: absolute;
   top: -6px;
@@ -116,7 +116,7 @@ html, body, #root {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 0 8px rgba(255, 60, 60, 0.6);
 }
 
-/* ---- Body: the frosted glass panel ---- */
+
 .vista-body {
   background: rgba(200, 224, 250, 0);
   backdrop-filter: blur(10px) saturate(200%);
@@ -127,7 +127,7 @@ html, body, #root {
   max-height: 400px;
 }
 
-/* ---- Messages ---- */
+
 .chat-messages {
   flex: 1;
   overflow-y: auto;
@@ -171,7 +171,7 @@ html, body, #root {
   opacity: 0.7;
 }
 
-/* ---- Input row ---- */
+
 .chat-input-row {
   display: flex;
   border-top: 1px solid rgba(255, 255, 255, 0.3);
@@ -211,7 +211,7 @@ html, body, #root {
   cursor: default;
 }
 
-/* thin glassy scrollbar */
+
 .chat-messages::-webkit-scrollbar {
   width: 8px;
 }
@@ -223,7 +223,7 @@ html, body, #root {
   background: transparent;
 }
 
-/* ---- Restore tab, shown when the window is closed ---- */
+
 .vista-restore-tab {
   position: fixed;
   bottom: 20px;
@@ -240,4 +240,4 @@ html, body, #root {
   box-shadow: 0 8px 20px rgba(0, 10, 30, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.7);
   cursor: pointer;
   z-index: 10;
-}
+} */
