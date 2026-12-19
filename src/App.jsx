@@ -8,7 +8,10 @@ import { lazy, Suspense } from "react";
 import "./App.css";
 
 
-const Chat = lazy(() => import("./Chat.jsx"));
+
+const Chat = import.meta.env.DEV
+  ? lazy(() => import("./Chat.jsx"))
+  : null;
 const PAGES = ["Home", "About", "Projects", "Contact"];
 
 // Pages sit on a ring around a pivot that lives off-screen to the left, like chambers in a revolver.
@@ -965,10 +968,11 @@ useEffect(() => {
     <Sweep page={shown} />
     <Menu active={shown} onGo={go} />
     
+    {Chat && (
     <Suspense fallback={null}>
       <Chat />
     </Suspense>
-    
+    )}
     </div>
   );
 }
