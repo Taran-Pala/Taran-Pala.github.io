@@ -13,11 +13,29 @@ const GLASS = { color: "#d6fbff", transmission: 5, thickness: 0.5, roughness: 0,
 
 const HINT_TEXT = "Pop me!";
 const HINT_MS = 3000;            // how long the bubble stays up
-const HINT_GAP = [8000, 20000];  // random wait before each hint, in ms
+const HINT_GAP = [1000, 20000];  // random wait before each hint, in ms
 
-const WORDS = [
-  { text: "HAND",  anchor: [-0.75, 0.6],  size: 0.5 },
-  { text: "CODED", anchor: [0.7, 0.6],    size: 0.5 },
+const WORD_SETS = [
+  [
+    { text: "HAND",  anchor: [-0.75, 0.6], size: 0.5 },
+    { text: "CODED", anchor: [0.7, 0.6],   size: 0.5 },
+  ],
+  [
+    { text: "TWINNAMON", anchor: [-0.5, 0.6],  size: 0.5 },
+    { text: "ROLL", anchor: [0.7, 0.5],   size: 0.5 },
+  ],
+  [
+    { text: "HAMON", anchor: [-0.6, 0.6], size: 0.5 },
+    { text: "OVERDRIVE", anchor: [0.4, 0.6],  size: 0.5 },
+  ],
+  [
+    { text: "CLANNAD", anchor: [-0.5, 0.6], size: 0.5 },
+    { text: "AFTERSTORY", anchor: [0.4, 0.6],  size: 0.5 },
+  ],
+  [
+    { text: "CLANNAD", anchor: [-0.5, 0.6], size: 0.5 },
+    { text: "AFTERSTORY", anchor: [0.4, 0.6],  size: 0.5 },
+  ],
 ];
 
 function PopOrb({ from, to, z, r, sp, fi }) {
@@ -127,6 +145,25 @@ function FloatWord({ text, position, s, k, speed }) {
                 <meshPhysicalMaterial {...GLASS} />
               </Text3D>
             </Center>
+              {/* invisible, fattened copy used only for hit-testing */}
+              {!popped && (
+                <Center>
+                  <Text3D
+                    font={FONT}
+                    size={s}
+                    height={s * 0.35}
+                    curveSegments={6}
+                    bevelEnabled
+                    bevelSize={s * 0.06}      // <- how much fatter the hitbox is
+                    bevelThickness={s * 0.04}
+                    bevelSegments={1}
+                    visible={false}
+                  >
+                    {text}
+                    <meshBasicMaterial />
+                  </Text3D>
+                </Center>
+              )}
           </group>
 
           {/* the hint bubble rides along with the floating word */}
@@ -142,8 +179,11 @@ function FloatWord({ text, position, s, k, speed }) {
   );
 }
 
-function FloaterText({ words = WORDS }) {
+function FloaterText({ sets = WORD_SETS }) {
   const { width, height } = useThree((s) => s.viewport);
+  const [setIndex] = useState(() => Math.floor(Math.random() * sets.length));
+  const words = sets[setIndex];
+
   const raw = Math.hypot(width, height) / Math.hypot(19.2, 10.8);
   const k = Math.min(FLOATER_MAX, Math.max(FLOATER_MIN, raw)) * FLOATER_MULT;
 
@@ -151,7 +191,7 @@ function FloaterText({ words = WORDS }) {
     <group>
       {words.map((w, i) => (
         <FloatWord
-          key={i}
+          key={`${setIndex}-${i}`}
           text={w.text}
           k={k}
           speed={1 + i * 0.3}
@@ -198,7 +238,7 @@ const PAGE_CONTENT = {
     title: "About",
     rows: [
       [
-        { icon: "01", title: "Hello", blurb: "I build things with code.",
+        { icon: "01", title: "Hello", blurb: "\"Tell me about yourself\"",
           more: [
             "Computer Engineering student at Queen's",
             "I make games, AI tools and web apps",
@@ -209,6 +249,8 @@ const PAGE_CONTENT = {
             "2024 to 2029 (expected)",
           ] },
         { icon: "03", title: "Certified", blurb: "Claude certifications",
+          orbHref: "certs.html",
+          orbLabel: "Open my certification archive",
           more: [
             "Architect: Foundations and Professional",
             "Developer: Foundations",
@@ -222,7 +264,7 @@ const PAGE_CONTENT = {
               items: [
                 "Acting Scrum Master for a 10+ person team",
                 "Automated 20+ reports with PL/SQL",
-                "Moved an app from Classic ASP to ASP.NET",
+                "Migration for application from Classic ASP to ASP.NET",
               ] },
             { head: "Essence Tech Labs · AI/ML Intern",
               items: [
@@ -238,7 +280,7 @@ const PAGE_CONTENT = {
           ] },
         { icon: "06", title: "Skills", blurb: "What I work with",
           more: [
-            "Languages: C, C++, C#, Java, Python, SQL",
+            "Languages: C++, C#, Python, SQL",
             "Web: ASP.NET, .NET, Node.js, HTML/CSS",
             "Other: PyTorch, Git, Unity, Arduino",
           ] },
@@ -260,14 +302,12 @@ const PAGE_CONTENT = {
         { icon: "02", title: "Agentic Platform", blurb: "AI that can use tools",
           more: [
             "Built on Anthropic's MCP",
-            "Made at Essence Tech Labs",
             "Also built neural nets in PyTorch",
           ] },
-        { icon: "03", title: "Image Classifiers", blurb: "AI that recognizes pictures",
+        { icon: "03", title: "Image Classifiers", blurb: "Neural Networks that recognize pictures",
           more: [
             "KMNIST: reads handwritten Japanese characters",
             "FashionMNIST: tells clothing types apart",
-            "Python and PyTorch",
           ] },
       ],
       [
@@ -287,7 +327,7 @@ const PAGE_CONTENT = {
           more: [
             "React Three Fiber",
             "Frutiger Aero look",
-            "Drag the floating logo around",
+            "\"Happy accidents\" - Bob Ross"
           ] },
       ],
     ],
@@ -301,7 +341,11 @@ const PAGE_CONTENT = {
       ],
       [
         { icon: "GH", title: "GitHub", blurb: "github.com/Taran-Pala", more: "Code and the repositories behind my projects.", href: "https://github.com/Taran-Pala", grow: 1.3 },
-        { icon: "PF", title: "Portfolio", blurb: "Taran-Pala.github.io", more: "This website.", href: "https://Taran-Pala.github.io" },
+        { icon: "VG", title: "In video games", blurb: [
+            "Fortnite - THUNDER44567777",
+            "Deadlock - Tolhaiken",
+            "Supercell - Click me"
+          ], more: "High in ranked btw", href: "https://link.brawlstars.com/?supercell_id&p=98-f5ceca75-2c1d-4fae-9dfa-7d5269b7ea14" },
       ],
     ],
   },
@@ -351,7 +395,9 @@ function Tile({ t }) {
         <span className="tile-orb">{t.icon}</span>
       )}
       <h3>{t.title}</h3>
-      <p>{t.blurb}</p>
+      {Array.isArray(t.blurb)
+  ? t.blurb.map((b) => <p key={b}>{b}</p>)
+  : <p>{t.blurb}</p>}
       {more}
     </Tag>
   );
@@ -992,7 +1038,7 @@ function Y2KUnderlay() {
 
       {/* title, top left */}
       <div className="blk" style={{ top: 34, left: 40 }}>
-        <div className="title">AQUA//TANK</div>
+        <div className="title">Portfolio</div>
         <div className="sub">Interactive environment &nbsp;/&nbsp; v2.008</div>
       </div>
 
@@ -1001,7 +1047,7 @@ function Y2KUnderlay() {
         <span className="tag"><i />Sys.online</span>
         <div style={{ marginTop: 8 }}>{stamp} &nbsp;/&nbsp; Session 01</div>
         <div className="bar" style={{ marginLeft: "auto" }}><b /></div>
-        <div style={{ opacity: 0.7 }}>Render buffer 64%</div>
+        <div style={{ opacity: 0.7 }}>Render buffer 67%</div>
       </div>
 
       {/* readout, bottom centre */}
@@ -1010,25 +1056,24 @@ function Y2KUnderlay() {
           <span>Readout</span><i />
         </div>
         <p style={{ margin: "0 auto" }}>
-          Depth field: simulated. This is your</p>
-           <h3>reality</h3>
+          Depth field: this is your reality</p>
+           <h3>made in r3f</h3>
           
           <h4>What is the next step of the operation?</h4>
         
       </div>
 
-      {/* vertical label, left edge */}
       <div className="blk vert" style={{ top: "36%", left: 22 }}>
-        Fidelity / 3D / Orthographic / Frame sync
+        If you read this / you lose the game
       </div>
 
       {/* info blocks, bottom right */}
       <div className="blk" style={{ bottom: 40, right: 44, display: "flex", gap: 22, alignItems: "flex-end" }}>
         <div>
           <div className="hd"><i /><span>Interface</span></div>
-          <p>01 Drag any object to move it.<br />02 Idle logo rotates on the Y axis.<br />03 Lower objects render in front.</p>
+          <p>01 Drag any object to move it.<br />02 Folk valley incident.<br />03 Inspired from Fishdom 2008</p>
           <div className="hd"><i /><span>Controls</span></div>
-          <p>Open the panel to adjust material, color,<br />transmission, thickness and IOR.</p>
+          <p>Control your body to go super saiyan<br />maybe even get a quirk</p>
         </div>
         <div>
           <span className="tag"><i />Rev.A</span>

@@ -9,7 +9,7 @@ const ai = new GoogleGenAI({ apiKey: import.meta.env.VITE_GEMINI_API_KEY });
 async function getAssistantReply(userText, previousInteractionID) {
   // Same seam as before — swap this for a real backend call later.
     const interaction = await callGemini(()=>ai.interactions.create({
-        model: "gemini-3.6-flash",
+        model: "gemini-4-hydrogen",
         input:userText,
         previous_interaction_id: previousInteractionID || undefined
     }));

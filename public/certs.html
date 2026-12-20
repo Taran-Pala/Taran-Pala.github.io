@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="/assets/emblem.png" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Certifications - Taran Pala</title>
+<style>
+  :root {
+    --frame: #b97d5b;
+    --red: #8c1111;
+    --logo: #b41414;      /* red sampled from the emblem image */
+    --ink: #222;
+    --rule: #ccc;
+  }
+  * { box-sizing: border-box; }
+  html { scrollbar-color: var(--logo) #000; }
+  ::-webkit-scrollbar { width: 14px; }
+  ::-webkit-scrollbar-track { background: #000; }
+  ::-webkit-scrollbar-thumb { background: var(--logo); border: 3px solid #000; }
+  ::selection { background: #000; color: #fff; }
+
+  body {
+    margin: 0;
+    background: var(--frame);
+    padding: 0 18px 18px;
+    color: var(--ink);
+    font: 14px/1.6 Verdana, Arial, sans-serif;
+  }
+  a { color: var(--red); }
+  a:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+
+  header {
+    margin: 0 -18px;
+    background: #101010;  /* same as the emblem image background */
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 12px 40px;
+  }
+  /* show only the logo part of the image (top and bottom trimmed) */
+  .emblem { width: 110px; aspect-ratio: 480 / 450; overflow: hidden; flex: none; }
+  .emblem img { display: block; width: 100%; margin-top: -8.4%; }
+  header h1 { margin: 0; font: bold clamp(30px, 5vw, 52px)/1.1 Verdana, Arial, sans-serif; }
+  header .motto { margin: 6px 0 0; font-size: 12px; color: #bbb; }
+  header .back { margin-left: auto; align-self: flex-start; font-size: 12px; color: #ccc; }
+
+  .paper { background: #fff; max-width: 1100px; margin: 0 auto; padding: 28px 44px 34px; min-height: 70vh; }
+  .group { font-size: 28px; color: var(--red); margin: 0 0 4px; padding-bottom: 6px; border-bottom: 2px solid var(--red); }
+  .note { margin: 10px 0 24px; max-width: 70ch; }
+
+  .item {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 32px;
+    align-items: center;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .item.flip figure { order: -1; }
+  .item h2 { margin: 0 0 6px; font-size: 18px; color: var(--red); }
+  .id { display: inline-block; font-size: 12px; border: 1px solid var(--ink); padding: 0 7px; margin-bottom: 8px; }
+  .fields p { margin: 1px 0; }
+  .fields b { color: var(--red); }
+  .item p.desc { margin: 10px 0 0; }
+  .bar { background: #000; color: #000; user-select: none; padding: 0 3px; }
+  .bar:hover { color: #fff; }
+
+  figure { margin: 0; }
+  .shot { display: block; border: 2px solid #000; background: #eee; padding: 5px; }
+  .shot img { display: block; width: 100%; height: auto; }
+  .shot.missing { min-height: 210px; position: relative; }
+  .shot.missing img { display: none; }
+  .shot.missing::after {
+    content: attr(data-missing);
+    position: absolute;
+    inset: 5px;
+    display: grid;
+    place-items: center;
+    padding: 12px;
+    text-align: center;
+    background: #000;
+    color: #eee;
+    font-weight: bold;
+    font-size: 13px;
+  }
+  figcaption { font-size: 12px; color: #555; margin-top: 4px; }
+
+  footer { margin-top: 24px; font-size: 12px; color: #666; }
+
+  @media (max-width: 780px) {
+    header { padding: 14px 18px; gap: 14px; flex-wrap: wrap; }
+    .emblem { width: 72px; }
+    header .back { margin-left: 0; width: 100%; }
+    .paper { padding: 20px 18px 28px; }
+    .item { grid-template-columns: 1fr; gap: 16px; }
+    .item.flip figure { order: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="emblem"><img src="assets/emblem.png" alt="Archive emblem"></div>
+  <div>
+    <h1>Certifications</h1>
+    <p class="motto">SECURE. CONTAIN. PROTECT.</p>
+  </div>
+  <a class="back" href="./#/about">Return to portfolio</a>
+</header>
+
+<div class="paper">
+  <h2 class="group">Claude</h2>
+  <p class="note">Every certification held by the subject, Taran Pala, is filed below with a scan of the original. Items marked Euclid are not fully contained yet. Hover over a black bar at your own risk.</p>
+
+  <section class="item">
+    <div>
+      <span class="id">CERT-001</span>
+      <h2>Architect: Foundations</h2>
+      <div class="fields">
+        <p><b>Object Class:</b> Safe</p>
+        <p><b>Issuer:</b> Anthropic</p>
+        <p><b>Status:</b> Verified</p>
+      </div>
+      <p class="desc">Covers the fundamentals of designing systems around Claude. Passed on <span class="bar">the first attempt</span>.</p>
+    </div>
+    <figure>
+      <a class="shot" href="assets/certs/architect-foundations.pdf" target="_blank" rel="noreferrer" data-missing="[IMAGE NOT YET FILED]">
+        <img src="assets/certs/architect-foundations.png" alt="Claude Architect Foundations certificate" onerror="this.parentNode.classList.add('missing')">
+      </a>
+      <figcaption>Fig. 1: Certificate scan. Click to enlarge.</figcaption>
+    </figure>
+  </section>
+
+  <section class="item flip">
+    <div>
+      <span class="id">CERT-002</span>
+      <h2>Architect: Professional</h2>
+      <div class="fields">
+        <p><b>Object Class:</b> Safe</p>
+        <p><b>Issuer:</b> Anthropic</p>
+        <p><b>Status:</b> Verified</p>
+      </div>
+      <p class="desc">The advanced architecture exam. Builds on CERT-001 with production-scale design decisions. Study methods are <span class="bar">classified</span>.</p>
+    </div>
+    <figure>
+      <a class="shot" href="assets/certs/architect-professional.pdf" target="_blank" rel="noreferrer" data-missing="[IMAGE NOT YET FILED]">
+        <img src="assets/certs/architect-professional.png" alt="Claude Architect Professional certificate" onerror="this.parentNode.classList.add('missing')">
+      </a>
+      <figcaption>Fig. 2: Certificate scan. Click to enlarge.</figcaption>
+    </figure>
+  </section>
+
+  <section class="item">
+    <div>
+      <span class="id">CERT-003</span>
+      <h2>Developer: Foundations</h2>
+      <div class="fields">
+        <p><b>Object Class:</b> Safe</p>
+        <p><b>Issuer:</b> Anthropic</p>
+        <p><b>Status:</b> Verified</p>
+      </div>
+      <p class="desc">Covers building applications on the Claude API. Directly relevant to <span class="bar">an agentic platform built on MCP</span>.</p>
+    </div>
+    <figure>
+      <a class="shot" href="assets/certs/developer-foundations.pdf" target="_blank" rel="noreferrer" data-missing="[IMAGE NOT YET FILED]">
+        <img src="assets/certs/developer-foundations.png" alt="Claude Developer Foundations certificate" onerror="this.parentNode.classList.add('missing')">
+      </a>
+      <figcaption>Fig. 3: Certificate scan. Click to enlarge.</figcaption>
+    </figure>
+  </section>
+
+  <section class="item flip" style="border-bottom:0">
+    <div>
+      <span class="id">CERT-004</span>
+      <h2>Developer: Professional</h2>
+      <div class="fields">
+        <p><b>Object Class:</b> Euclid</p>
+        <p><b>Issuer:</b> Anthropic</p>
+        <p><b>Status:</b> In progress</p>
+      </div>
+      <p class="desc">Not yet contained. The subject is studying for it now. A scan will be filed once it is <span class="bar">passed</span>.</p>
+    </div>
+    <figure>
+      <div class="shot missing" data-missing="[FILE PENDING: CLEARANCE NOT YET GRANTED]"></div>
+      <figcaption>Fig. 4: No scan on record.</figcaption>
+    </figure>
+  </section>
+
+  <footer>
+    <p><i>Notice from the Antimemetics Division: if you do not remember reading this page, the procedure worked.</i></p>
+    Archive maintained by Taran Pala. <a href="./#/about">Return to portfolio</a><br>
+    Styled after the <a href="https://scp-wiki.net" target="_blank" rel="noreferrer">SCP Foundation wiki</a>, whose content is licensed CC BY-SA 3.0.
+  </footer>
+</div>
+
+</body>
+</html>
