@@ -3,7 +3,6 @@ import { useGLTF, OrthographicCamera, useTexture, Float, Loader, Html, Text3D, C
 import{useEffect, useRef, useMemo, useState} from "react";
 import {useControls, folder, Leva, monitor} from "leva";
 import * as THREE from "three";
-import { Perf } from 'r3f-perf'
 import { lazy, Suspense } from "react";
 import "./App.css";
 
@@ -202,6 +201,10 @@ function FloaterText({ sets = WORD_SETS }) {
     </group>
   );
 }
+
+const Perf = import.meta.env.DEV
+  ? lazy(() => import("r3f-perf").then((m) => ({ default: m.Perf })))
+  : null;
 
 const Chat = import.meta.env.DEV
   ? lazy(() => import("./Chat.jsx"))
@@ -525,65 +528,6 @@ function rng(seed) {
   };
 }
 
-// paints an aero-style backdrop (sky / water / bokeh) so each page has its own scene
-function paintAero(kind) {
-  const W = 1280, H = 720;
-  const c = document.createElement("canvas");
-  c.width = W; c.height = H;
-  const g = c.getContext("2d");
-  const r = rng(kind.length * 97 + kind.charCodeAt(0));
-  const lin = (stops, x0, y0, x1, y1) => {
-    const q = g.createLinearGradient(x0, y0, x1, y1);
-    stops.forEach(([o, col]) => q.addColorStop(o, col));
-    return q;
-  };
-  const glow = (x, y, rad, rgb, a) => {
-    const q = g.createRadialGradient(x, y, 0, x, y, rad);
-    q.addColorStop(0, `rgba(${rgb},${a})`);
-    q.addColorStop(1, `rgba(${rgb},0)`);
-    g.fillStyle = q;
-    g.beginPath(); g.arc(x, y, rad, 0, Math.PI * 2); g.fill();
-  };
-  if (kind === "about") {
-    g.fillStyle = lin([[0, "#1e90ff"], [0.55, "#8fd8ff"], [1, "#eafcff"]], 0, 0, 0, H);
-    g.fillRect(0, 0, W, H);
-    glow(W * 0.8, H * 0.15, 320, "255,255,255", 0.8);
-    for (let i = 0; i < 14; i++) {
-      const cx = r() * W, cy = 60 + r() * 330;
-      for (let k = 0; k < 5; k++) glow(cx + (k - 2) * 70, cy + r() * 30, 90 + r() * 110, "255,255,255", 0.5);
-    }
-    g.fillStyle = lin([[0, "#7dea55"], [1, "#1c9a3c"]], 0, H * 0.6, 0, H);
-    g.beginPath(); g.moveTo(0, H * 0.78);
-    g.bezierCurveTo(W * 0.3, H * 0.6, W * 0.65, H * 0.92, W, H * 0.7);
-    g.lineTo(W, H); g.lineTo(0, H); g.fill();
-    g.fillStyle = lin([[0, "#a6ff6a"], [1, "#27b24a"]], 0, H * 0.8, 0, H);
-    g.beginPath(); g.moveTo(0, H * 0.92);
-    g.bezierCurveTo(W * 0.4, H * 0.8, W * 0.7, H * 1.0, W, H * 0.86);
-    g.lineTo(W, H); g.lineTo(0, H); g.fill();
-  } else if (kind === "projects") {
-    g.fillStyle = lin([[0, "#25e8ff"], [0.4, "#0a7ee0"], [1, "#03204f"]], 0, 0, 0, H);
-    g.fillRect(0, 0, W, H);
-    for (let i = 0; i < 8; i++) {
-      const x = r() * W, w = 50 + r() * 110;
-      g.fillStyle = lin([[0, "rgba(255,255,255,.32)"], [1, "rgba(255,255,255,0)"]], 0, 0, 0, H);
-      g.beginPath(); g.moveTo(x, 0); g.lineTo(x + w, 0); g.lineTo(x + w - 320, H); g.lineTo(x - 320 - w * 0.4, H); g.fill();
-    }
-  } else {
-    g.fillStyle = lin([[0, "#9dffd8"], [0.5, "#22c7e6"], [1, "#2b6ff0"]], 0, 0, W, H);
-    g.fillRect(0, 0, W, H);
-    glow(W * 0.2, H * 0.2, 460, "255,255,255", 0.5);
-    // soft diagonal light bands instead of circles
-    for (let i = 0; i < 5; i++) {
-      const x = r() * W * 1.2 - W * 0.1, w = 80 + r() * 160;
-      g.fillStyle = lin([[0, "rgba(255,255,255,0)"], [0.5, "rgba(255,255,255,.22)"], [1, "rgba(255,255,255,0)"]], x, 0, x + w, 0);
-      g.beginPath(); g.moveTo(x + 260, 0); g.lineTo(x + 260 + w, 0); g.lineTo(x + w - 260, H); g.lineTo(x - 260, H); g.fill();
-    }
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
 const smoother = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 
 // A ring segment (arc-shaped page). The image is mapped as if flat on the screen-sized page,
@@ -626,6 +570,11 @@ function Sector({ texture, p, index }) {
     () => (index > 0 ? buildSector(p, ia, D / 2, D / 2 + WB, 72, true) : null),
     [p, ia, D, WB, index]
   );
+
+  useEffect(() => () => tex.dispose(), [tex]);
+  useEffect(() => () => base.dispose(), [base]);
+  useEffect(() => () => lip?.dispose(), [lip]);
+  
   return (
     <>
       <mesh geometry={base} position={[0, 0, -5]}>
@@ -703,11 +652,12 @@ function World({ page }) {
   const p = useMemo(() => arcParams(viewport.width, viewport.height), [viewport.width, viewport.height]);
   const idx = PAGES.indexOf(page);
   const anim = useRef({ cur: idx, from: idx, to: idx, t: 1 });
-  const homeTex = useTexture("assets/frutiger.png");
-  const aboutTex = useTexture("assets/about.png");
-  const projTex = useTexture("assets/projects.png");
-  const contactTex = useMemo(() => paintAero("contact"), []);
-  const texs = [homeTex, aboutTex, projTex, contactTex];
+  const texs = useTexture([
+    "assets/frutiger.png",
+    "assets/about.png",
+    "assets/projects.png",
+    "assets/contact.png",
+  ]);
 
   useEffect(() => {
     const a = anim.current;
@@ -823,6 +773,34 @@ function Accessory({
   const [x, y] = clamp(pos[0], pos[1]);
   const poke = () => (lastActive.current = performance.now());
 
+  const gl = useThree((s) => s.gl);
+const endDrag = useRef();
+
+endDrag.current = () => {
+  const gr = grab.current;
+  if (!gr) return false;
+  grab.current = null;
+  setDragging(false);
+  poke();
+  try {
+    if (gr.zoom) localStorage.setItem("acc-zoom-" + id, String(zoom.current));
+    else localStorage.setItem("acc-" + id, JSON.stringify([x, y]));
+  } catch {}
+  return true;
+};
+
+useEffect(() => {
+  const el = gl.domElement;
+  // fires after a cancelled touch (and after a normal release, where it does nothing)
+  const lost = () => {
+    if (!endDrag.current()) return;
+    setHovered(false);
+    document.body.style.cursor = "auto";
+  };
+  el.addEventListener("lostpointercapture", lost);
+  return () => el.removeEventListener("lostpointercapture", lost);
+}, [gl]);
+
   // 0 at the bottom of the screen, 1 at the upper limit
   const depth = THREE.MathUtils.clamp((y - bottomY) / (ceilY - bottomY), 0, 1);
 
@@ -894,15 +872,9 @@ function Accessory({
         poke();
       }}
       onPointerUp={(e) => {
-        const gr = grab.current;
-        if (!gr) return;
-        grab.current = null;
+        if (!endDrag.current()) return;
         e.target.releasePointerCapture(e.pointerId);
         document.body.style.cursor = "grab";
-        setDragging(false);
-        poke();
-        if (gr.zoom) localStorage.setItem("acc-zoom-" + id, String(zoom.current));
-        else localStorage.setItem("acc-" + id, JSON.stringify([x, y]));
       }}
     >
       {tip && (
@@ -1134,7 +1106,7 @@ useEffect(() => {
         onCreated={({ gl }) => {
           const ctx = gl.getContext();
           const info = ctx.getExtension("WEBGL_debug_renderer_info");
-          console.log(ctx.getParameter(info.UNMASKED_RENDERER_WEBGL));
+          if (info) console.log(ctx.getParameter(info.UNMASKED_RENDERER_WEBGL));
         }}
         style={{
           position: "absolute",
@@ -1156,7 +1128,11 @@ useEffect(() => {
         <FloaterText />
       <ambientLight intensity={0.5}/>
       <directionalLight intensity={1} position={[2,5,1]}></directionalLight>
-      {import.meta.env.DEV && <Perf position="top-left" />}
+      {Perf && (
+        <Suspense fallback={null}>
+          <Perf position="top-left" />
+        </Suspense>
+      )}
     </Canvas>
     <Loader
       containerStyles={{ justifyContent: "flex-start", paddingLeft: "90px" }}
