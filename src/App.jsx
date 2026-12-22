@@ -704,8 +704,8 @@ function World({ page }) {
   const idx = PAGES.indexOf(page);
   const anim = useRef({ cur: idx, from: idx, to: idx, t: 1 });
   const homeTex = useTexture("assets/frutiger.png");
-  const aboutTex = useMemo(() => paintAero("about"), []);
-  const projTex = useMemo(() => paintAero("projects"), []);
+  const aboutTex = useTexture("assets/about.png");
+  const projTex = useTexture("assets/projects.png");
   const contactTex = useMemo(() => paintAero("contact"), []);
   const texs = [homeTex, aboutTex, projTex, contactTex];
 
